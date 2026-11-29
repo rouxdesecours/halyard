@@ -2,7 +2,8 @@
 # Reads the bench logs (work\boot\bench_<label>_<stamp>_stderr.log) again and gives, per run, the frame rate in 3D
 # from -Skip seconds after the first world frame (the driver still makes effects then) over -Seconds seconds, the
 # draws left out in that window, and how the run ended.
-param([int]$Skip = 20, [int]$Seconds = 100, [string]$Filter = '*', [string]$Logs = 'S:\xsrt_port\work\boot')
+param([int]$Skip = 20, [int]$Seconds = 100, [string]$Filter = '*', [string]$Logs = '')
+if (-not $Logs) { . (Join-Path $PSScriptRoot 'paths.ps1'); $Logs = Join-Path (Get-HalyardPaths).Work 'boot' }
 $rx = 'host: ([0-9.]+) fps, ([0-9.]+) ms/frame.*?, ([0-9]+) draws/frame, dropped ([0-9]+)'
 $ansi = [string][char]27 + '\[[0-9;]*m'
 Get-ChildItem -LiteralPath $Logs -Filter "bench_${Filter}_stderr.log" | Sort-Object LastWriteTime | ForEach-Object {

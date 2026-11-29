@@ -14,11 +14,15 @@ param(
     [switch]$Hooks,
     [switch]$SkipList,
     [ValidateSet('Normal', 'AboveNormal', 'High')][string]$Priority = 'Normal',
-    [string]$Exe = 'S:\xsrt_port\exe\game_scarlett_master.exe',
-    [string]$GameDir = 'S:\GAME.Xbox.v1.0.2.1',
-    [string]$Victory = 'S:\xsrt_port\victory-target\release\victory.exe',
-    [string]$Work = 'S:\xsrt_port\work')
+    [string]$Exe = '',
+    [string]$GameDir = '',
+    [string]$Victory = '',
+    [string]$Work = '')
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $here 'paths.ps1')
+$paths = Resolve-HalyardPaths -Exe $Exe -GameDir $GameDir -Victory $Victory -Work $Work
+if (-not $paths) { exit 2 }
+$Exe = $paths.Exe; $GameDir = $paths.GameDir; $Victory = $paths.Victory; $Work = $paths.Work
 & (Join-Path $here 'check_blocked.ps1') $Victory | Out-Null
 if ($LASTEXITCODE -ne 0) { "NOT RUN: $Victory is not blocked in both directions."; exit 3 }
 . (Join-Path $here 'settings.ps1')

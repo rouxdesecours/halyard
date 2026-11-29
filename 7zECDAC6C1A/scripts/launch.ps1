@@ -1,13 +1,18 @@
 # Halyard : lanceur (double-cliquer sur Lancer_Halyard.cmd, à la racine du dépôt).
 # Vérifie que victory.exe est bloqué dans le pare-feu, puis lance le jeu avec les réglages conseillés pour ce PC
-# (Radeon RX 9060 XT). Ne modifie jamais le dossier du jeu. Les journaux vont dans S:\xsrt_port\work\boot.
+# (Radeon RX 9060 XT). Ne modifie jamais le dossier du jeu. Les journaux vont dans <Work>\boot.
+# Chemins : halyard.local.ps1 a la racine du depot (voir scripts\paths.ps1).
 # Réglages : scripts\settings.ps1 (base klbf-lab stable v26.11.5 ; mode Series S + FSR conseillé sur ce PC, 28/11).
 param(
-    [string]$Exe = 'S:\xsrt_port\exe\game_scarlett_master.exe',
-    [string]$GameDir = 'S:\GAME.Xbox.v1.0.2.1',
-    [string]$Victory = 'S:\xsrt_port\victory-target\release\victory.exe',
-    [string]$Work = 'S:\xsrt_port\work')
+    [string]$Exe = '',
+    [string]$GameDir = '',
+    [string]$Victory = '',
+    [string]$Work = '')
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $here 'paths.ps1')
+$paths = Resolve-HalyardPaths -Exe $Exe -GameDir $GameDir -Victory $Victory -Work $Work
+if (-not $paths) { Read-Host '  Entree pour fermer' | Out-Null; exit 2 }
+$Exe = $paths.Exe; $GameDir = $paths.GameDir; $Victory = $paths.Victory; $Work = $paths.Work
 . (Join-Path $here 'settings.ps1')
 $Host.UI.RawUI.WindowTitle = 'Halyard - lanceur'
 
@@ -36,7 +41,7 @@ function Test-Ready {
     & (Join-Path $here 'check_blocked.ps1') $Victory
     if ($LASTEXITCODE -ne 0) {
         Write-Host '  victory.exe n''est PAS bloque dans le pare-feu : lancement refuse.' -ForegroundColor Red
-        Write-Host '  Lance d''abord S:\xsrt_port\BLOCK_FIREWALL.cmd en administrateur.'
+        Write-Host "  Lance d'abord, en administrateur : powershell -ExecutionPolicy Bypass -File scripts\firewall_block.ps1 `"$Victory`""
         return $false
     }
     return $true
@@ -46,7 +51,7 @@ function Start-Game([string]$Console, [switch]$RayTracing, [switch]$FrameGen, [h
     if (-not (Test-Ready)) { return }
     Set-HalyardSettings -GameDir $GameDir -Work $Work -RayTracing:$RayTracing -FrameGen:$FrameGen -More $More
     if ($Console -eq 'series-s' -and -not $env:VICTORY_FSR_DLL) {
-        Write-Host '  Sans la DLL FSR d''AMD (S:\xsrt_port\ffx\amd_fidelityfx_upscaler_dx12.dll), le mode Series S affiche' -ForegroundColor Yellow
+        Write-Host "  Sans la DLL FSR d'AMD ($(Join-Path $paths.Ffx 'amd_fidelityfx_upscaler_dx12.dll')), le mode Series S affiche" -ForegroundColor Yellow
         Write-Host '  une image noire : choisis plutot l''option 3.' -ForegroundColor Yellow
         return
     }

@@ -8,18 +8,47 @@
 - Les outils de compilation C++ de Visual Studio (Build Tools) et le Windows SDK, qui fournit `dxil.dll`.
 - Ta propre copie du jeu : un dossier avec ses fichiers, et son exécutable.
 - **Beaucoup de mémoire** : cette base utilise 37 à 45 Go (mémoire « validée »). Avec 16 Go de RAM, Windows agrandit
-  tout seul le fichier d'échange (il faut donc de la place sur son disque : ici S:, 25 Go et plus). Les autres projets
+  tout seul le fichier d'échange (il faut donc de la place sur le disque système : 25 Go et plus). Les autres projets
   conseillent 32 Go de RAM au minimum, 64 Go idéalement.
+
+## Installer les outils (une fois)
+
+1. **Rust** : télécharger et lancer `rustup-init.exe` depuis <https://rustup.rs>, choix par défaut. La version exacte
+   (`rust-toolchain.toml`) s'installe toute seule à la première compilation.
+2. **Visual Studio 2022 Build Tools** : depuis <https://visualstudio.microsoft.com/fr/downloads/> (section « Outils pour
+   Visual Studio »), cocher la charge de travail **« Développement Desktop en C++ »** (elle inclut le Windows SDK).
+3. **Git** : <https://git-scm.com>, puis `git clone https://github.com/rouxdesecours/halyard`.
+
+Ouvrir ensuite un nouveau terminal PowerShell (pour que `cargo` soit trouvé) dans le dossier du projet.
+
+## Selon ta carte graphique
+
+Les réglages de `scripts\settings.ps1` ont été mis au point sur une Radeon RX 9060 XT (RDNA4). Sur une autre carte AMD
+(RDNA2 ou RDNA3) ils restent le point de départ, sans garantie : si ça plante, essayer d'abord l'option 3 du lanceur,
+puis `scripts\bench.ps1 -SkipList` (sans les 48 programmes que l'ancien compilateur AMD ne passait pas).
+Sur une carte NVIDIA, partir de `scripts\play-3070.ps1`. FSR et la génération d'images d'AMD demandent les DLL FidelityFX dans le dossier `Ffx`.
+
+## Les chemins de ton PC
+
+Copie `halyard.local.example.ps1` en `halyard.local.ps1` (à la racine, ignoré par git) et renseigne au moins `Exe` et
+`GameDir`. `Victory` (par défaut `target\release\victory.exe`), `Work` (par défaut `%LOCALAPPDATA%\halyard\work`) et
+`Ffx` (DLL AMD FidelityFX) sont facultatifs. Les variables `HALYARD_*` et les paramètres `-Exe`, `-GameDir`, `-Victory`,
+`-Work` des scripts passent avant le fichier. Plus bas, `<victory.exe>` et `<Work>` désignent ces chemins.
 
 ## Le lanceur (le plus simple)
 
-Double-cliquer sur `Lancer_Halyard.cmd`, à la racine du dépôt (`S:\xsrt_port\Halyard\Lancer_Halyard.cmd`). Menu :
+Double-cliquer sur `Lancer_Halyard.cmd`, à la racine du dépôt. Menu :
 
-1. **Jouer, mode rapide** : mode Series S (1080p), le plus fluide.
-2. **Jouer, mode qualité** : mode Series X, plus net, plus lent.
-3. **Jouer avec ray tracing** : les pièces sont éclairées par le ray tracing du jeu lui-même, environ deux fois plus lent.
-4. **Jouer, mode sûr** : sans les optimisations récentes (si le 1 plante).
+1. **Jouer** : mode Series S + FSR 4 + génération d'images d'AMD, le plus fluide à l'écran.
+2. **Jouer sans génération** : mode Series S + FSR 4, vraies images seulement, commandes plus directes.
+3. **Jouer, mode Series X** : plus net, plus lent ; marche aussi sans les DLL FSR.
+4. **Jouer avec ray tracing** : les pièces sont éclairées par le ray tracing du jeu lui-même, beaucoup plus lent.
 5. **Préparer les shaders** : une fois après chaque mise à jour (quelques minutes).
+6. **Quitter**.
+7. **Plus rapide** : comme 1 sans l'anti-scintillement (environ 1 image/s de plus, visages multicolores possibles).
+8. **Retour arrière** : comme 1, fils du jeu placés comme sur la console.
+9. **Sans correctif des bras** : comme 1, l'ancienne texture gardée (bras multicolores possibles).
+10. **Qualité basse** : comme 1, détail au loin, petits objets, ombres et rendu baissés.
 
 Il vérifie le blocage du pare-feu avant chaque lancement (1 à 2 secondes) et refuse de démarrer sinon. Les réglages
 sont dans `scripts\settings.ps1`. En haut à gauche de l'image : images/s, temps par image, mémoire vidéo et RAM
@@ -47,18 +76,19 @@ Une manette Xbox branchée marche aussi. Fermer la fenêtre arrête le jeu.
 ## Compiler
 
 ```powershell
-$env:CARGO_TARGET_DIR = 'S:\xsrt_port\victory-target'
+# Facultatif : compiler ailleurs que dans <dépôt>\target (mettre alors Victory dans halyard.local.ps1).
+# $env:CARGO_TARGET_DIR = 'D:\halyard-data\victory-target'
 $env:CARGO_PROFILE_RELEASE_LTO = 'false'; $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '16'
 cargo build --locked --release -p victory --features diagnostics
 ```
 
-L'exécutable est `S:\xsrt_port\victory-target\release\victory.exe`. Garde toujours le même chemin, parce que le
+L'exécutable est `target\release\victory.exe` (ou `$env:CARGO_TARGET_DIR\release\victory.exe`) : c'est `<victory.exe>`. Garde toujours le même chemin, parce que le
 blocage du pare-feu est lié au chemin exact. (`diagnostics` donne le compteur à l'écran et les journaux détaillés.)
 
 ## Bloquer le réseau (une seule fois, en administrateur)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\firewall_block.ps1 S:\xsrt_port\victory-target\release\victory.exe
+powershell -ExecutionPolicy Bypass -File scripts\firewall_block.ps1 <victory.exe>
 ```
 
 `scripts\check_blocked.ps1` vérifie le blocage sans droits administrateur. Il affiche `BLOQUE` quand le blocage est en
@@ -67,8 +97,8 @@ place, et `NON BLOQUE (ne pas lancer)` sinon.
 ## Préparer les shaders (une fois par version)
 
 ```powershell
-$env:VICTORY_GAME_DIR = '<dossier du jeu>'; $env:VICTORY_CACHE_DIR = 'S:\xsrt_port\work\victory_cache'
-S:\xsrt_port\victory-target\release\victory.exe shaders <dossier du jeu>\shaders.rpf
+$env:VICTORY_GAME_DIR = '<dossier du jeu>'; $env:VICTORY_CACHE_DIR = '<Work>\cache_v26'
+<victory.exe> shaders <dossier du jeu>\shaders.rpf
 ```
 
 Le processeur traduit d'avance tous les shaders du jeu (25 694 en 3 minutes ici). Après une première partie,
@@ -81,6 +111,6 @@ powershell -ExecutionPolicy Bypass -File scripts\run_safe.ps1 -Minutes 20 -Every
 ```
 
 Le script refuse de démarrer si `victory.exe` n'est pas bloqué dans les deux sens, lit les fichiers du jeu sans jamais
-y écrire, range cache, sauvegardes, journaux et captures dans `S:\xsrt_port\work`, capture la fenêtre régulièrement et
-arrête le jeu après `-Minutes`. Options : `-Safe`, `-RayTracing`, `-NoPorts`, `-Console series-x`,
+y écrire, range cache, sauvegardes, journaux et captures dans `<Work>`, capture la fenêtre régulièrement et
+arrête le jeu après `-Minutes`. Options : `-RayTracing`, `-NoProbeRays`, `-Console series-s`,
 `-More @{VICTORY_KEYS='25:Enter,35:Enter'}` (touches simulées, même sans le focus).

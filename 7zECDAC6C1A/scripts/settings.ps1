@@ -1,7 +1,7 @@
 # Halyard : les réglages conseillés, partagés par le lanceur (launch.ps1) et les essais (run_safe.ps1, bench.ps1).
 # Base : klbf-lab stable v26.11.5 (28/11, branche stable-amd, ligne Op-lite/victory-scarlett). Réglages de son
 # play.ps1 (« the standing set »), tels quels ; à nous : les dossiers (jeu en lecture seule, cache, sauvegardes), la
-# liste AMD de 48 programmes et la DLL FSR d'AMD déjà sur ce PC (S:\xsrt_port\ffx).
+# liste AMD de 48 programmes et la DLL FSR d'AMD déjà sur ce PC (dossier Ffx, voir scripts\paths.ps1).
 # Dot-source : . scripts\settings.ps1 ; Set-HalyardSettings -GameDir ... -Work ... [-RayTracing] [-FsrX] [-More @{}]
 function Set-HalyardSettings {
     param(
@@ -14,7 +14,7 @@ function Set-HalyardSettings {
         [ValidateSet('quality', 'balanced', 'performance', 'ultraperformance')][string]$FsrQuality = 'performance',
         [switch]$Hooks,
         # Génération d'images d'AMD (KLBF_FRAMEGEN) : une image fabriquée entre deux vraies ; il faut le chargeur et la DLL
-        # de génération d'AMD à côté de la DLL FSR (S:\xsrt_port\ffx, signées AMD, SDK 2.4.0, téléchargées le 28/11).
+        # de génération d'AMD à côté de la DLL FSR (dossier Ffx, signées AMD, SDK 2.4.0, téléchargées le 28/11).
         [switch]$FrameGen,
         # Avec la liste AMD (ancienne protection) : la v26 corrige elle-même le plantage du compilateur AMD (RX 9000),
         # et la liste retirait des morceaux des visages (28/11). Sans elle : 8,1 i/s, image juste, aucune carte perdue.
@@ -104,9 +104,10 @@ function Set-HalyardSettings {
     if ($SkipList) { $set.VICTORY_SKIP_PIPELINES = (Get-Content (Join-Path $PSScriptRoot 'skip-amd.txt') -Raw).Trim() }
     if (-not $NoProbeRays -and -not $RayTracing) { $set.VICTORY_PROBE_RAYS = '1' }
     if ($RayTracing) { $set.VICTORY_BVH_BUILDER = '1' }
-    # La DLL FSR d'AMD (signée, 4.1.2) dans S:\xsrt_port\ffx : le profil S s'en sert toujours ; le profil X avec -FsrX.
-    $root = Split-Path -Parent $PSScriptRoot
-    $fsr = Join-Path (Split-Path -Parent $root) 'ffx/amd_fidelityfx_upscaler_dx12.dll'
+    # La DLL FSR d'AMD (signée, 4.1.2) dans le dossier Ffx : le profil S s'en sert toujours ; le profil X avec -FsrX.
+    # Dossier : Ffx de halyard.local.ps1 / HALYARD_FFX (scripts\paths.ps1), par defaut le dossier ffx a cote du depot.
+    . (Join-Path $PSScriptRoot 'paths.ps1')
+    $fsr = Join-Path (Get-HalyardPaths).Ffx 'amd_fidelityfx_upscaler_dx12.dll'
     if (Test-Path $fsr) {
         $set.VICTORY_FSR_DLL = $fsr
         if ($FsrX) { $set.KLBF_X_FSR = '1'; $set.KLBF_X_FSR_QUALITY = $FsrQuality }

@@ -6,10 +6,10 @@
 # never written. Cache, saves, logs and window captures go under -Work (local only, never committed).
 # Settings: scripts\settings.ps1 (the ones the launcher uses).
 param(
-    [string]$Exe = 'S:\xsrt_port\exe\game_scarlett_master.exe',
-    [string]$GameDir = 'S:\GAME.Xbox.v1.0.2.1',
-    [string]$Victory = 'S:\xsrt_port\victory-target\release\victory.exe',
-    [string]$Work = 'S:\xsrt_port\work',
+    [string]$Exe = '',
+    [string]$GameDir = '',
+    [string]$Victory = '',
+    [string]$Work = '',
     [int]$Minutes = 25,
     [int]$Every = 10,
     [string]$Console = 'series-x',
@@ -17,6 +17,10 @@ param(
     [switch]$NoProbeRays,
     [hashtable]$More = @{})
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $here 'paths.ps1')
+$paths = Resolve-HalyardPaths -Exe $Exe -GameDir $GameDir -Victory $Victory -Work $Work
+if (-not $paths) { exit 2 }
+$Exe = $paths.Exe; $GameDir = $paths.GameDir; $Victory = $paths.Victory; $Work = $paths.Work
 & (Join-Path $here 'check_blocked.ps1') $Victory
 if ($LASTEXITCODE -ne 0) { "NOT RUN: $Victory is not blocked in both directions (scripts\firewall_block.ps1, as administrator)."; exit 3 }
 . (Join-Path $here 'settings.ps1')
