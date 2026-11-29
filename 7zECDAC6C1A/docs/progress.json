@@ -1,0 +1,104 @@
+{
+  "maj": "2026-11-28 22:15",
+  "objectif": "Un jeu jouable",
+  "valeurs": {
+    "fait": 1.0,
+    "en cours": 0.4,
+    "pas encore": 0.0
+  },
+  "etapes": [
+    {
+      "id": "a",
+      "nom": "Image dans la fenêtre du jeu",
+      "poids": 5,
+      "etat": "fait"
+    },
+    {
+      "id": "b",
+      "nom": "Première vraie image",
+      "poids": 10,
+      "etat": "fait"
+    },
+    {
+      "id": "c",
+      "nom": "Logo et générique d'intro",
+      "poids": 10,
+      "etat": "fait"
+    },
+    {
+      "id": "d",
+      "nom": "Écrans de démarrage (profil, réglages, mentions)",
+      "poids": 10,
+      "etat": "fait"
+    },
+    {
+      "id": "e",
+      "nom": "Scène 3D (cinématique, monde)",
+      "poids": 20,
+      "etat": "fait",
+      "note": "cinématiques et prison jouées, yeux et bras corrigés ; restent le téléphone illisible et le zoom photo noir"
+    },
+    {
+      "id": "f",
+      "nom": "Manette, clavier et son",
+      "poids": 10,
+      "etat": "en cours",
+      "note": "clavier et souris de klbf ; pas de son dans les appels téléphoniques (connu ailleurs aussi)"
+    },
+    {
+      "id": "g",
+      "nom": "Jouable : monde fluide et stable",
+      "poids": 35,
+      "etat": "en cours",
+      "note": "~11-12 vraies images/s, ~24 affichées avec la génération d'images AMD ; peu de baisses ; pas de plantage ce soir"
+    }
+  ],
+  "parties": [
+    {
+      "nom": "Chargement du jeu et de ses DLL",
+      "pct": 100
+    },
+    {
+      "nom": "Services système (profil, sauvegardes)",
+      "pct": 85
+    },
+    {
+      "nom": "Fichiers et streaming",
+      "pct": 85
+    },
+    {
+      "nom": "Menus et interface (GPU)",
+      "pct": 85
+    },
+    {
+      "nom": "Shaders traduits",
+      "pct": 95
+    },
+    {
+      "nom": "Textures",
+      "pct": 85
+    },
+    {
+      "nom": "Monde 3D (GPU)",
+      "pct": 80
+    },
+    {
+      "nom": "Vitesse (vers 30 vraies images/s)",
+      "pct": 40
+    },
+    {
+      "nom": "Son",
+      "pct": 60
+    },
+    {
+      "nom": "Manette et clavier",
+      "pct": 80
+    }
+  ],
+  "maintenant": "Base klbf-lab v26.11.5 + correctifs du 28/11 : ~11-12 vraies images/s, ~24 affichées ; un seul dossier, Lancer_Halyard.cmd.",
+  "ensuite": [
+    "Plus d'images par seconde : notre fil qui prépare les envois vers la carte (~57 ms par image)",
+    "Téléphone illisible et zoom sur photo tout noir",
+    "Textures unies une demi-seconde, couloirs sombres, petites textures fausses"
+  ]
+}
