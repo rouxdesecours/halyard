@@ -11,11 +11,30 @@
   tout seul le fichier d'échange (il faut donc de la place sur le disque système : 25 Go et plus). Les autres projets
   conseillent 32 Go de RAM au minimum, 64 Go idéalement.
 
+## Pas à pas (première fois)
+
+1. **Installer Rust** : <https://rustup.rs>, lancer `rustup-init.exe`, choix par défaut.
+2. **Installer les Build Tools** de Visual Studio 2022 ou 2026 : cocher « Développement Desktop en C++ ».
+3. **Récupérer le dépôt** : `git clone https://github.com/rouxdesecours/halyard`, puis ouvrir un **nouveau** terminal
+   PowerShell dans le dossier du projet (`7zECDAC6C1A`).
+4. **Renseigner les chemins** : copier `halyard.local.example.ps1` en `halyard.local.ps1` et y mettre `Exe` et `GameDir`
+   (voir « Les chemins de ton PC »).
+5. **Compiler** : `cargo build --locked --release -p victory --features diagnostics` (la première fois : 10 à 30 min).
+   L'exe est `target\release\victory.exe`.
+6. **Bloquer le réseau**, une fois, dans un PowerShell **administrateur** :
+   `powershell -ExecutionPolicy Bypass -File scripts\firewall_block.ps1 <chemin complet de target\release\victory.exe>`.
+   Vérifier avec `scripts\check_blocked.ps1` : il doit afficher `BLOQUE`.
+7. **(Facultatif) DLL FSR d'AMD** : les mettre dans le dossier `Ffx` ; sans elles, utiliser l'option 3 du lanceur.
+8. **Lancer** : double-cliquer sur `Lancer_Halyard.cmd`, d'abord l'option **5** (préparer les shaders, une fois par
+   version), puis l'option **1** (ou **3** sans FSR).
+
+Le détail de chaque étape est dans les sections suivantes.
+
 ## Installer les outils (une fois)
 
 1. **Rust** : télécharger et lancer `rustup-init.exe` depuis <https://rustup.rs>, choix par défaut. La version exacte
    (`rust-toolchain.toml`) s'installe toute seule à la première compilation.
-2. **Visual Studio 2022 Build Tools** : depuis <https://visualstudio.microsoft.com/fr/downloads/> (section « Outils pour
+2. **Build Tools de Visual Studio 2022 ou 2026** : depuis <https://visualstudio.microsoft.com/fr/downloads/> (section « Outils pour
    Visual Studio »), cocher la charge de travail **« Développement Desktop en C++ »** (elle inclut le Windows SDK).
 3. **Git** : <https://git-scm.com>, puis `git clone https://github.com/rouxdesecours/halyard`.
 
