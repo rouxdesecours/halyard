@@ -3,6 +3,16 @@
 # play.ps1 (« the standing set »), tels quels ; à nous : les dossiers (jeu en lecture seule, cache, sauvegardes), la
 # liste AMD de 48 programmes et la DLL FSR d'AMD déjà sur ce PC (dossier Ffx, voir scripts\paths.ps1).
 # Dot-source : . scripts\settings.ps1 ; Set-HalyardSettings -GameDir ... -Work ... [-RayTracing] [-FsrX] [-More @{}]
+# Profil de carte : -Gpu (sauf auto), puis HALYARD_GPU, puis le nom de la carte (Win32_VideoController).
+function Get-HalyardGpu {
+    param([string]$Gpu = 'auto')
+    if ($Gpu -and $Gpu -ne 'auto') { return $Gpu }
+    if ($env:HALYARD_GPU) { return $env:HALYARD_GPU.ToLower() }
+    $names = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    if ($names -match 'RX 9\d{3}') { return 'rdna4' }
+    if ($names -match 'RX 7\d{3}') { return 'rdna3' }
+    return 'other'
+}
 function Set-HalyardSettings {
     param(
         [Parameter(Mandatory)][string]$GameDir,
@@ -19,7 +29,19 @@ function Set-HalyardSettings {
         # Avec la liste AMD (ancienne protection) : la v26 corrige elle-même le plantage du compilateur AMD (RX 9000),
         # et la liste retirait des morceaux des visages (28/11). Sans elle : 8,1 i/s, image juste, aucune carte perdue.
         [switch]$SkipList,
+        # Profil de carte : auto (detection), rdna4 (RX 9000, la carte de mise au point), rdna3 (RX 7000), other.
+        # Ordre : ce parametre, puis HALYARD_GPU, puis la detection (Get-HalyardGpu).
+        [ValidateSet('auto', 'rdna4', 'rdna3', 'other')][string]$Gpu = 'auto',
+        # Sur rdna3 la liste AMD est mise d'office (voir plus bas) ; -NoSkipList la retire quand meme.
+        [switch]$NoSkipList,
         [hashtable]$More = @{})
+    $gpuProfile = Get-HalyardGpu -Gpu $Gpu
+    # RDNA3 (RX 7000) : rien n'a ete mesure sur ces cartes. La v26 corrige le plantage du compilateur AMD sur les RX 9000
+    # seulement ; sur RDNA3 on garde la protection (les 48 programmes de skip-amd.txt) contre la carte perdue
+    # (0x887A0007), au prix possible de morceaux de visages. A essayer sans avec -NoSkipList.
+    if ($gpuProfile -eq 'rdna3') { $SkipList = $true }
+    if ($NoSkipList) { $SkipList = $false }
+    Write-Host "Profil carte : $gpuProfile$(if ($SkipList) { ' (liste AMD)' })"
     Get-ChildItem Env:VICTORY_* | ForEach-Object { Remove-Item "Env:$($_.Name)" }
     Get-ChildItem Env:KLBF_* | ForEach-Object { Remove-Item "Env:$($_.Name)" }
     $set = [ordered]@{

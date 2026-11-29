@@ -42,9 +42,16 @@ Ouvrir ensuite un nouveau terminal PowerShell (pour que `cargo` soit trouvé) da
 
 ## Selon ta carte graphique
 
-Les réglages de `scripts\settings.ps1` ont été mis au point sur une Radeon RX 9060 XT (RDNA4). Sur une autre carte AMD
-(RDNA2 ou RDNA3) ils restent le point de départ, sans garantie : si ça plante, essayer d'abord l'option 3 du lanceur,
-puis `scripts\bench.ps1 -SkipList` (sans les 48 programmes que l'ancien compilateur AMD ne passait pas).
+Les réglages de `scripts\settings.ps1` ont été mis au point sur une Radeon RX 9060 XT (RDNA4). Le script choisit un
+profil selon la carte détectée (affiché au lancement : « Profil carte : ... ») :
+
+- `rdna4` (RX 9000) : les réglages tels quels.
+- `rdna3` (RX 7000) : mêmes réglages, plus la liste AMD (les 48 programmes de `skip-amd.txt`), car le correctif du
+  compilateur AMD de la v26 ne vise que les RX 9000. Non mesuré sur RDNA3. Si des visages sont abîmés et que ça ne
+  plante pas sans, passer `-NoSkipList`.
+- `other` : les réglages tels quels, sans garantie ; si ça plante, essayer l'option 3 du lanceur, puis `-SkipList`.
+
+Pour forcer un profil : `HALYARD_GPU=rdna3` (ou `rdna4`, `other`) dans l'environnement, ou `-Gpu` sur `Set-HalyardSettings`.
 Sur une carte NVIDIA, partir de `scripts\play-3070.ps1`. FSR et la génération d'images d'AMD demandent les DLL FidelityFX dans le dossier `Ffx`.
 
 ## Les chemins de ton PC
